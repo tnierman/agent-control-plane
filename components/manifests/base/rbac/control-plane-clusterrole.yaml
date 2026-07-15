@@ -19,6 +19,10 @@ rules:
 - apiGroups: [""]
   resources: ["secrets", "serviceaccounts", "services", "pods"]
   verbs: ["get", "list", "watch", "create", "update", "patch", "delete", "deletecollection"]
+# Finalizers (required for blockOwnerDeletion on session ownerReferences)
+- apiGroups: [""]
+  resources: ["serviceaccounts/finalizers", "pods/finalizers"]
+  verbs: ["update"]
 - apiGroups: [""]
   resources: ["pods/log"]
   verbs: ["get"]
