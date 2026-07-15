@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: tnierman-staging
+
+namespace: ambient-code
+
+resources:
+- ../openshift-dev
+
+patches:
+# 1. Fix AMBIENT_ENV (openshift-dev is not a valid env value — bug in upstream overlay)
+# 2. Disable authz (no RBAC seed provisioned)
+- path: api-server-patch.yaml
+  target:
+    group: apps
+    kind: Deployment
+    name: ambient-api-server
+    version: v1
+# 3. Fix CP auth: use bearer token instead of OIDC (no SSO client creds)
+#    Also set Vertex secret location
+- path: control-plane-patch.yaml
+  target:
+    group: apps
+    kind: Deployment
+    name: ambient-control-plane
+    version: v1
+# Reduce MinIO PVC to fit cluster quota
+- path: minio-pvc-patch.yaml
+  target:
+    kind: PersistentVolumeClaim
+    name: minio-data
+    version: v1
